@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="trining.css">
+    <title>user trining</title>
+</head>
+<body>
+    <header><H1>Workout for you </H1></header>
+<div class="container">
+    <nav>
+    <h3>beginnen deine Workout</H3>
+        <ul>
+           <ol><p>ABS</p></ol>
+           <ol><p>back</p></ol>
+           <ol><p>run</p></ol>
+        </ul>
+    </nav>
+    <main>
+        <div class="icons">
+  <img class="logo" src="workout/workoulogo.png" alt="Logo" >
+<ul class="icon-list">
+  <li>
+    <img src="workout/fitness.png" alt="fitness">
+    <img src="workout/gym.png" alt="gym">
+  <li>
+    <img src="workout/gym.png" alt="gym">
+   <img src="workout/workout (1).png" alt="workout">
+  </li>
+  <li>
+    <img src="workout/workout (1).png" alt="workout">
+    <img src="workout/back.png" alt="back">
+  </li>
+  <li>
+    <img src="workout/back.png" alt="back">
+     <img src="workout/human.png" alt="human">
+  </li>
+  <li>
+    <img src="workout/human.png" alt="human">
+     <img src="workout/biceps.png" alt="biceps">
+  <li>
+    <img src="workout/biceps.png" alt="biceps">
+   <img src="workout/workout.png" alt="workout">
+  </li>
+  <li>
+    <img src="workout/workout.png" alt="workout">
+    <img src="workout/fitness.png" alt="fitness">
+  </li>
+</ul>
+
+</div>
+    </main>
+    <aside>Sidebar</aside>
+</div>
+<footer>
+  <p>© 2026 Workout for You </p>
+<div id="datetime">Loading...</div>
+
+<script>
+    function updateDateTime() {
+        const now = new Date();
+
+        // German date format: weekday, day month year
+        const dateStr = now.toLocaleDateString('de-DE', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+
+        // 24-hour time format
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        const timeStr = `${hours}:${minutes}:${seconds}`;
+
+        document.getElementById('datetime').textContent = `${dateStr}, ${timeStr}`;
+    }
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+</script>
+
+    </footer>
+</body>
+</html>

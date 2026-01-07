@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="Einlogge.css"">
+    <title>Registrierung & Login</title>
+   
+</head>
+<body>
+    <!-- Login/Registrierungs-Container -->
+    <div class="container" id="authContainer">
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('login')">Login</div>
+            <div class="tab" onclick="switchTab('register')">Registrieren</div>
+        </div>
+        
+        <!-- Login Formular -->
+        <div id="loginForm" class="form-container active">
+            <h2>Willkommen zurück</h2>
+    <div id="loginMessage" class="message"></div>
+            
+            <form id="loginFormElement">
+                <div class="input-group">
+                    <label for="loginUsername">Benutzername</label>
+                    <input type="text" id="loginUsername" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="loginPassword">Passwort</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                
+                <a href=""><button type="submit" class="btn-full">Einloggen</button></a>
+            </form>
+            
+            <div class="switch-form">
+                Noch kein Konto? <a onclick="switchTab('register')">Hier registrieren</a>
+            </div>
+        </div>
+        
+        <!-- Registrierungsformular -->
+        <div id="registerForm" class="form-container">
+            <h2>Neues Konto erstellen</h2>
+            <div id="registerMessage" class="message"></div>
+            
+            <form id="registerFormElement">
+                <div class="input-group">
+                    <label for="regUsername">Benutzername</label>
+                    <input type="text" id="regUsername" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="regEmail">E-Mail</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="regPassword">Passwort</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="regPasswordConfirm">Passwort bestätigen</label>
+                    <input type="password" id="regPasswordConfirm" required>
+                </div>
+                
+                <button type="submit" class="btn-full">Registrieren</button>
+            </form>
+            
+            <div class="switch-form">
+                Bereits registriert? <a onclick="switchTab('login')">Zum Login</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Dashboard Container (wird nach Login angezeigt) -->
+    <div class="container dashboard-container" id="dashboardContainer">
+        <div class="dashboard-header">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-details">
+                    <h3 id="dashboardUsername">Benutzer</h3>
+                    <p id="dashboardEmail">benutzer@email.com</p>
+                    <p id="memberSince">Mitglied seit: --.--.----</p>
+                </div>
+            </div>
+           <button class="logout-btn" onclick="logout()">Ausloggen</button>
+        </div>
+        
+        <div class="welcome-message" id="welcomeMessage">Willkommen zurück!</div>
+        
+        <div class="dashboard-content">
+            <div class="dashboard-card">
+                <h3>home</h3>
+            </div>
+          </div> 
+           
+    <script>
+        // Datenbank im localStorage
+        const DB_NAME = "userDatabase";
+        const CURRENT_USER_KEY = "currentUser";
+        
+        // Initialisiere Datenbank wenn nicht existiert
+        function initDatabase() {
+            if (!localStorage.getItem(DB_NAME)) {
+                // Beispielbenutzer für Demo-Zwecke
+                const exampleUsers = {
+                    "demo": {
+                        username: "demo",
+                        email: "demo@example.com",
+                        password: simpleHash("demo123"),
+                        registeredAt: new Date().toISOString()
+                    },
+                    "test": {
+                        username: "test",
+                        email: "test@example.com",
+                        password: simpleHash("test123"),
+                        registeredAt: new Date().toISOString()
+                    }
+                };
+                localStorage.setItem(DB_NAME, JSON.stringify(exampleUsers));
+            }
+        }
+        
+        // Tab-Wechsel Funktion
+        function switchTab(tabName) {
+            // Tabs aktualisieren
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                if (tab.textContent.includes(tabName === 'login' ? 'Login' : 'Registrieren')) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Formulare aktualisieren
+            document.querySelectorAll('.form-container').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            document.getElementById(tabName + 'Form').classList.add('active');
+            
+            // Nachrichten zurücksetzen
+            document.getElementById('loginMessage').innerHTML = '';
+            document.getElementById('registerMessage').innerHTML = '';
+        }
+        
+        // Passwort-Hashing (einfache Version für Demo)
+        function simpleHash(password) {
+            let hash = 0;
+            for (let i = 0; i < password.length; i++) {
+                const char = password.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return Math.abs(hash).toString();
+        }
+        
+        // Registrierungsfunktion
+        document.getElementById('registerFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+            const messageDiv = document.getElementById('registerMessage');
+            
+            // Validierung
+            if (password !== passwordConfirm) {
+                showMessage(messageDiv, 'Passwörter stimmen nicht überein!', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showMessage(messageDiv, 'Passwort muss mindestens 6 Zeichen haben!', 'error');
+                return;
+            }
+            
+            if (username.length < 3) {
+                showMessage(messageDiv, 'Benutzername muss mindestens 3 Zeichen haben!', 'error');
+                return;
+            }
+            
+            // Datenbank laden
+            const database = JSON.parse(localStorage.getItem(DB_NAME));
+            
+            // Prüfen ob Benutzer existiert
+            if (database[username]) {
+                showMessage(messageDiv, 'Benutzername bereits vergeben!', 'error');
+                return;
+            }
+            
+            // Prüfen ob Email existiert
+            const userExists = Object.values(database).some(user => user.email === email);
+            if (userExists) {
+                showMessage(messageDiv, 'E-Mail bereits registriert!', 'error');
+                return;
+            }
+            
+            // Benutzer speichern
+            database[username] = {
+                username: username,
+                email: email,
+                password: simpleHash(password), // Passwort hashen
+                registeredAt: new Date().toISOString()
+            };
+            
+            localStorage.setItem(DB_NAME, JSON.stringify(database));
+            
+            showMessage(messageDiv, 'Registrierung erfolgreich! Du kannst dich jetzt einloggen.', 'success');
+            
+            // Formular zurücksetzen
+            document.getElementById('registerFormElement').reset();
+            
+            // Nach 2 Sekunden zum Login wechseln
+            setTimeout(() => {
+                switchTab('login');
+            }, 2000);
+        });
+        
+        // Login-Funktion
+        document.getElementById('loginFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const messageDiv = document.getElementById('loginMessage');
+            
+            // Datenbank laden
+            const database = JSON.parse(localStorage.getItem(DB_NAME));
+            
+            // Prüfen ob Benutzer existiert
+            if (!database[username]) {
+                showMessage(messageDiv, 'Benutzername existiert nicht!', 'error');
+                return;
+            }
+            
+            // Passwort überprüfen
+            const user = database[username];
+            if (user.password !== simpleHash(password)) {
+                showMessage(messageDiv, 'Falsches Passwort!', 'error');
+                return;
+            }
+            
+            // Login erfolgreich
+            showMessage(messageDiv, 'Login erfolgreich! Weiterleitung...', 'success');
+            window.location.href = "Haupteil.html";
+            // Benutzer als eingeloggt speichern
+            const userSession = {
+                username: user.username,
+                email: user.email,
+                registeredAt: user.registeredAt,
+                loggedInAt: new Date().toISOString()
+            };
+            
+            sessionStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userSession));
+            
+            // Nach 1 Sekunde Dashboard anzeigen
+            setTimeout(() => {
+                showDashboard(userSession);
+            }, 1000);
+        });
+        
+        // Nachrichten anzeigen
+        function showMessage(element, text, type) {
+            element.textContent = text;
+            element.className = 'message ' + type;
+            
+            // Nachricht nach 5 Sekunden entfernen
+            setTimeout(() => {
+                element.textContent = '';
+                element.className = 'message';
+            }, 5000);
+        }
+        
+        // Dashboard anzeigen (nach erfolgreichem Login)
+        function showDashboard(user) {
+            // Auth-Container ausblenden
+            document.getElementById('authContainer').style.display = 'none';
+            
+            // Dashboard-Container anzeigen
+            const dashboardContainer = document.getElementById('dashboardContainer');
+            dashboardContainer.style.display = 'block';
+            
+            // Benutzerdaten im Dashboard setzen
+            document.getElementById('dashboardUsername').textContent = user.username;
+            document.getElementById('dashboardEmail').textContent = user.email;
+            
+            // Datum formatieren
+            const regDate = new Date(user.registeredAt);
+            const formattedDate = regDate.toLocaleDateString('de-DE', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            document.getElementById('memberSince').textContent = `Mitglied seit: ${formattedDate}`;
+            
+            // Avatar mit erstem Buchstaben des Benutzernamens
+            document.getElementById('userAvatar').textContent = user.username.charAt(0).toUpperCase();
+            
+            // Willkommensnachricht personalisieren
+            const hour = new Date().getHours();
+            let greeting = "Guten Tag";
+            
+            if (hour < 12) greeting = "Guten Morgen";
+            else if (hour < 18) greeting = "Guten Tag";
+            else greeting = "Guten Abend";
+            
+            document.getElementById('welcomeMessage').textContent = `${greeting}, ${user.username}!`;
+   
+        }
+        
+        // Logout-Funktion
+        function logout() {
+            // Session löschen
+            sessionStorage.removeItem(CURRENT_USER_KEY);
+            
+            // Auth-Container anzeigen
+            document.getElementById('authContainer').style.display = 'block';
+            
+            // Dashboard-Container ausblenden
+            document.getElementById('dashboardContainer').style.display = 'none';
+            
+            // Hintergrundfarbe zurücksetzen
+            document.body.style.background = "linear-gradient(135deg, #667eea 0%, #764ba2 100%)";
+            
+            // Login-Formular anzeigen
+            switchTab('login');
+            
+            // Formulare zurücksetzen
+            document.getElementById('loginFormElement').reset();
+            document.getElementById('registerFormElement').reset();
+        }
+        
+        // Prüfen ob bereits eingeloggt
+        function checkLoginStatus() {
+            const currentUser = sessionStorage.getItem(CURRENT_USER_KEY);
+            if (currentUser) {
+                showDashboard(JSON.parse(currentUser));
+                return true;
+            }
+            return false;
+        }
+        
+        // Initialisierung beim Laden
+        window.onload = function() {
+            initDatabase();
+            
+            if (!checkLoginStatus()) {
+                // Standardmäßig Login-Formular anzeigen
+                switchTab('login');
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+/* CSS Reset & Basis */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg-dark: rgb(73, 72, 72);
+    --header-bg: rgb(26, 17, 17);
+    --nav-bg: aqua;
+    --main-bg: aliceblue;
+    --aside-bg: brown;
+    --footer-bg: burlywood;
+    --text-light: aliceblue;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color:var(--header-bg);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* Layout */
+header {
+    text-align: center;
+    background-color: var(--header-bg);
+    color: var(--text-light);
+    padding: 1rem;
+}
+
+.container {
+    display: flex;
+    min-height: 70vh;
+}
+
+/* Bereiche */
+nav {
+    flex: 2;
+    background-color: var(--nav-bg);
+    padding: 1rem;
+}
+h3{
+    text-align: center;
+}
+
+main {
+    flex: 3;
+    background-color: var(--main-bg);
+    padding: 1rem;
+}
+.icons img {
+    width: 60px;   /* Größe hier anpassen */
+    height: auto;
+    margin: 5px;
+  }
+
+  .logo {
+    width: 300px;
+    height: auto;
+  }
+  .icon-list {
+  list-style: none;
+  padding: 0;
+}
+
+.icon-list li {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+
+aside {
+    flex: 1;
+    background-color: var(--aside-bg);
+    padding: 1rem;
+    color: var(--text-light);
+}
+
+footer {
+    background-color: var(--footer-bg);
+    color: rgb(16, 9, 22);
+    text-align: center;
+    padding: 1rem;
+}
+
